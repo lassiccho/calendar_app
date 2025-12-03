@@ -21,6 +21,7 @@ const DdayListDialog: React.FC<Props> = ({
 }) => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const sortedList = [...ddayList].sort((a, b) => b.dday - a.dday);
 
   // D-Dayが0件になったら自動で閉じる
   useEffect(() => {
@@ -39,43 +40,42 @@ const DdayListDialog: React.FC<Props> = ({
           <h3 className="text-lg font-bold mb-3">D-DAY 一覧</h3>
 
           <div className="max-h-64 overflow-auto">
-            {ddayList.map((d) => (
-              <div
-                key={d.id}
-                className="flex justify-between items-center border-b last:border-b-0 px-2 py-1"
-              >
-                <div>
-                  <span style={{ color: d.color || "#1E40AF" }} className="font-medium">
-                    {d.dday === 0
-                      ? "D-0"
-                      : d.dday > 0
-                      ? `D-${d.dday}`
-                      : `D+${Math.abs(d.dday)}`}
-                  </span>
-                  <span className="text-gray-500 text-sm ml-1">
-                    {formatDateWithWeekday(d.date)}
-                  </span>
-                  <div className="text-gray-400 text-sm">{d.title}</div>
-                </div>
-
-                <div className="flex gap-2">
-                  <button
-                    className="px-2 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
-                    onClick={() => onEdit(d)}
-                  >
-                    編集
-                  </button>
-                  <button
-                    className="px-2 py-1 text-sm bg-red-500 text-white rounded hover:bg-red-600"
-                    onClick={() => setConfirmDelete(d.id)}
-                  >
-                    削除
-                  </button>
-                </div>
+          {sortedList.map((d) => (
+            <div
+              key={d.id}
+              className="flex justify-between items-center border-b last:border-b-0 px-2 py-1"
+            >
+              <div>
+                <span style={{ color: d.color || "#1E40AF" }} className="font-medium">
+                  {d.dday === 0
+                    ? "D-0"
+                    : d.dday > 0
+                    ? `D-${d.dday}`
+                    : `D+${Math.abs(d.dday)}`}
+                </span>
+                <span className="text-gray-500 text-sm ml-1">
+                  {formatDateWithWeekday(d.date)}
+                </span>
+                <div className="text-gray-400 text-sm">{d.title}</div>
               </div>
-              
-            ))}
-          </div>
+
+              <div className="flex gap-2">
+                <button
+                  className="px-2 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
+                  onClick={() => onEdit(d)}
+                >
+                  編集
+                </button>
+                <button
+                  className="px-2 py-1 text-sm bg-red-500 text-white rounded hover:bg-red-600"
+                  onClick={() => setConfirmDelete(d.id)}
+                >
+                  削除
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
 
           {/* --- 下部ボタン --- */}
           <div className="mt-3 flex justify-end gap-2">
