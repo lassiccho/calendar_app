@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs";
 import loadDataRouter from "./routes/loadData";
 import saveDataRouter from "./routes/saveData";
+import saveThemeRouter from "./routes/saveTheme";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,6 +18,7 @@ if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir);
 // ルーティング
 app.use("/api/loadData", loadDataRouter);
 app.use("/api/saveData", saveDataRouter);
+app.use("/api/saveTheme", saveThemeRouter);
 
 // dist を静的配信
 app.use(express.static(path.join(__dirname, "dist")));

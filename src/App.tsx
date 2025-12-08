@@ -1,22 +1,36 @@
 // // App.tsx
 import React, { useEffect, useRef, useState } from "react";
 import Calendar from "./components/Calendar/Calendar";
-import YearMonthDialog from "./components/YearMonthDialog";
 import CalendarHeader from "./components/CalendarHeader";
+import YearMonthDialog from "./components/YearMonthDialog";
 
-import SpecialDayDialog from "./components/Calendar/SpecialDayDialog";
 import SelectSpecialListDialog from "./components/Calendar/SelectSpecialListDialog";
+import SpecialDayDialog from "./components/Calendar/SpecialDayDialog";
 import { SpecialDayData } from "./components/Calendar/types";
 
+import { useDispatch, useSelector } from "react-redux";
 import DdayDialog from "./components/Calendar/DdayDialog";
-import { DdayData } from "./components/Calendar/types";
 import DdayListDialog from "./components/Calendar/DdayListDialog";
+import ThemeSettingDialog from "./components/Calendar/ThemeSettingDialog";
+import { DdayData } from "./components/Calendar/types";
+import { RootState } from "./components/redux/store";
+import {
+  setDayOfWeekBgColor,
+  setDayOfWeekBordergColor,
+  setFullBgColor,
+  setLeftListBgColor,
+  setLeftListItemBgColor,
+  setLeftListItemHoverColor,
+  setLeftListTextColor,
+} from "./components/redux/themeSlice";
 
 const App: React.FC = () => {
+  const dispatch = useDispatch();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [themeDialogOpen, setThemeDialogOpen] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -56,8 +70,7 @@ const App: React.FC = () => {
   const loadUserData = async (userId: string) => {
   try {
     const res = await fetch(`/api/loadData/${userId}`);
-    if (!res.ok) throw new Error("データ取得失敗");
-
+    if (!res.ok) throw new Error("データ 取得失敗 1");
     const data = await res.json();
 
     // localStorage に保存
@@ -68,8 +81,20 @@ const App: React.FC = () => {
     // state に反映
     setSpecialDays(data.specialDays || []);
     setDdayList(data.ddayList || []);
+
+    // ▼ Redux へ themeData を反映（ここが重要！！！！）
+    const t = data.themeData;
+    if (t) {
+      dispatch(setDayOfWeekBgColor(t.dayOfWeekBgColor));
+      dispatch(setDayOfWeekBordergColor(t.dayOfWeekBordergColor));
+      dispatch(setLeftListBgColor(t.leftListBgColor));
+      dispatch(setLeftListTextColor(t.leftListTextColor));
+      dispatch(setLeftListItemBgColor(t.leftListItemBgColor));
+      dispatch(setLeftListItemHoverColor(t.leftListItemHoverColor));
+      dispatch(setFullBgColor(t.fullBgColor));
+    }
   } catch (err) {
-    console.error("データ取得失敗:", err);
+    console.error("データ 取得失敗 2", err);
   }
 };
 
@@ -111,6 +136,7 @@ const App: React.FC = () => {
   // ============================
   //      メニュークリック
   // ============================
+
   const handleMenuClick = (label: string) => {
     if (label === "D-Dayイベント") {
       setEditingDday(null);
@@ -126,7 +152,14 @@ const App: React.FC = () => {
       return;
     }
 
-    alert(`${label} を選択しました！`);
+    if (label === "設定") {
+      setThemeDialogOpen(true);
+      setMenuOpen(false);  // メニューを閉じる
+      setItem1(false);
+      setItem2(false);
+      setItem3(false);
+      return;
+    }
   };
 
   // ============================
@@ -221,38 +254,77 @@ const App: React.FC = () => {
     if (filtered.length === 0) setSelectSpecialListDialog(false);
   };
 
+
+  // ============================
+  //      設定：全体色変更・左リストBG色変更・左リストText色変更
+  // ============================
+  const fullBgColor = useSelector((state: RootState) => state.theme.fullBgColor);
+  const leftListBgColor = useSelector((state: RootState) => state.theme.leftListBgColor);
+  const leftListTextColor = useSelector((state: RootState) => state.theme.leftListTextColor);
+  const leftListItemBgColor = useSelector((state: RootState) => state.theme.leftListItemBgColor);
+  const leftListItemHoverColor = useSelector((state: RootState) => state.theme.leftListItemHoverColor);
+  const [item1, setItem1] = useState(false);
+  const [item2, setItem2] = useState(false);
+  const [item3, setItem3] = useState(false);
+
   // ============================
   //           JSX
   // ============================
   return (
-    <main className="w-full h-screen flex overflow-hidden">
+    <main className="w-full h-screen flex overflow-hidden"
+      style={{ backgroundColor: fullBgColor }}
+      >
       {/* サイドメニュー */}
       <div
         ref={menuRef}
         className={`h-full transition-all duration-300 ease-in-out ${menuOpen ? "w-60" : "w-0"}`}
       >
         {menuOpen && (
-          <div className="h-full bg-yellow-50 border-r border-yellow-200 shadow-lg rounded-r-2xl p-5 flex flex-col">
-            <h2 className="font-bold text-yellow-700 text-xl mb-5">メニュー</h2>
+          <div className="h-full border-r shadow-lg rounded-r-2xl p-5 flex flex-col"
+            style={{ backgroundColor: leftListBgColor }}
+            >
+            <h2 className="font-bold text-xl mb-5"
+              style={{ color: leftListTextColor }}
+              >メニュー</h2>
 
-            <ul className="space-y-4 text-lg text-yellow-700">
+            <ul className="space-y-4 text-lg"
+              style={{ color: leftListTextColor }}
+              >
               <li
                 onClick={() => handleMenuClick("D-Dayイベント")}
-                className="cursor-default bg-white px-4 py-2 rounded-xl shadow hover:bg-yellow-100 transition"
+                className="cursor-default bg-white px-4 py-2 rounded-xl shadow transition font-semibold"
+                style={{
+                  backgroundColor: item1 ? leftListItemHoverColor : leftListItemBgColor,
+                  transition: "0.2s",
+                }}
+                  onMouseEnter={() => setItem1(true)}
+                  onMouseLeave={() => setItem1(false)}
               >
                 D-Dayイベント
               </li>
 
               <li
                 onClick={() => handleMenuClick("特別日設定")}
-                className="cursor-default bg-white px-4 py-2 rounded-xl shadow hover:bg-yellow-100 transition"
+                className="cursor-default bg-white px-4 py-2 rounded-xl shadow transition font-semibold"
+                style={{
+                  backgroundColor: item2 ? leftListItemHoverColor : leftListItemBgColor,
+                  transition: "0.2s",
+                }}
+                  onMouseEnter={() => setItem2(true)}
+                  onMouseLeave={() => setItem2(false)}
               >
                 特別日設定
               </li>
 
               <li
                 onClick={() => handleMenuClick("設定")}
-                className="cursor-default bg-white px-4 py-2 rounded-xl shadow hover:bg-yellow-100 transition"
+                className="cursor-default bg-white px-4 py-2 rounded-xl shadow transition font-semibold"
+                style={{
+                  backgroundColor: item3 ? leftListItemHoverColor : leftListItemBgColor,
+                  transition: "0.2s",
+                }}
+                  onMouseEnter={() => setItem3(true)}
+                  onMouseLeave={() => setItem3(false)}
               >
                 設定
               </li>
@@ -346,6 +418,13 @@ const App: React.FC = () => {
               saveDday(updated);
             }}
             onDeleteAll={handleDeleteAllDday}
+          />
+        )}
+
+        {themeDialogOpen && (
+          <ThemeSettingDialog
+            open={themeDialogOpen}
+            onClose={() => setThemeDialogOpen(false)}
           />
         )}
       </div>

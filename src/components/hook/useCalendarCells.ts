@@ -76,8 +76,6 @@ export const useCalendarCells = (
   let cur = new Date(startDate);
   for (let i = 0; i < 42; i++) {
     const date = new Date(cur);
-    // const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    // const dateKey = date.toISOString().split("T")[0];
     const dateKey = toDateKey(date);
 
     const monthDayKey = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(

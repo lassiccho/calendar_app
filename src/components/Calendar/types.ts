@@ -31,7 +31,6 @@ export interface CalendarCell {
 
 export type SpecialDayItem = SpecialDayData;
 
-//2025-11-21
 /** D-Day */
 export interface DdayData {
   id: string;
@@ -39,4 +38,15 @@ export interface DdayData {
   title: string;
   dday: number;
   color?: string; // optional color hex or tailwind name
+}
+
+/** ThemeData_Color */
+export interface ThemeData {
+  dayOfWeekBgColor: string;
+  dayOfWeekBordergColor: string;
+  leftListBgColor: string;
+  leftListTextColor: string;
+  leftListItemBgColor: string;
+  leftListItemHoverColor: string;
+  fullBgColor: string;
 }

@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { ScheduleData, ScheduleItem } from "./types";
-import ScheduleList from "./ScheduleList";
-import { toDateKey } from "../utils/dateKey";
 import { v4 as uuidv4 } from "uuid";
+import ScheduleList from "./ScheduleList";
+import { ScheduleData, ScheduleItem } from "./types";
 
 interface Props {
   date: Date;

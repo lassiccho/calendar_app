@@ -1,10 +1,11 @@
 // src/components/Calendar/Calendar.tsx
-import React, { useState, useEffect, useRef } from "react";
-import ScheduleModal from "./ScheduleModalInline";
-import { ScheduleData, SpecialDayData, DdayData, ScheduleItem } from "./types";
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { useCalendarCells } from "../hook/useCalendarCells";
-import { toDateKey, parseDateKey } from "../utils/dateKey";
+import { RootState } from "../redux/store";
+import { parseDateKey, toDateKey } from "../utils/dateKey";
 import ScheduleModalInline from "./ScheduleModalInline";
+import { DdayData, ScheduleData, SpecialDayData } from "./types";
 
 const weekLabels = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -80,12 +81,23 @@ const Calendar: React.FC<Props> = ({ year, month, specialDays, ddayEvents = [], 
     return "#f59e0b"; // tailwind amber-500
   }
 
+  // ============================
+  //      設定：曜日セルの背景色
+  // ============================
+  const dayOfWeekBgColor = useSelector((state: RootState) => state.theme.dayOfWeekBgColor);
+  const dayOfWeekBordergColor = useSelector((state: RootState) => state.theme.dayOfWeekBordergColor);
+
   return (
-    <div className="relative w-full h-full bg-white shadow rounded-lg overflow-hidden">
+    <div className="relative w-full h-full bg-white shadow rounded-lg overflow-hidden"
+      >
       {/* 曜日 */}
-      <div className="grid grid-cols-7 bg-gray-300 text-center text-lg font-semibold">
+      <div className="grid grid-cols-7 bg-gray-300 text-center text-lg font-semibold"
+        style={{ backgroundColor: dayOfWeekBgColor }}
+        >
         {weekLabels.map((w, i) => (
-          <div key={i} className={`border py-2 ${i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : ""}`}>
+          <div key={i} className={`border py-2 ${i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : ""}`}
+            style={{ borderColor: dayOfWeekBordergColor}}
+            >
             {w}
           </div>
         ))}
@@ -108,6 +120,7 @@ const Calendar: React.FC<Props> = ({ year, month, specialDays, ddayEvents = [], 
                 ${day.holidays.length ? "!bg-red-50 text-red-600" : ""}
                 ${day.isToday ? "!bg-yellow-100" : ""}
                 ${day.weekday === 0 ? "text-red-500" : day.weekday === 6 ? "text-blue-500" : ""}`}
+              style={{ borderColor: dayOfWeekBordergColor}}
               onMouseEnter={(e) => {
                 setHoverDate(day.date);
                 setHoverPosition(adjustPopupPosition(e.clientX, e.clientY));

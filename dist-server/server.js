@@ -8,6 +8,7 @@ const path_1 = __importDefault(require("path"));
 const fs_1 = __importDefault(require("fs"));
 const loadData_1 = __importDefault(require("./routes/loadData"));
 const saveData_1 = __importDefault(require("./routes/saveData"));
+const saveTheme_1 = __importDefault(require("./routes/saveTheme"));
 const app = (0, express_1.default)();
 const PORT = process.env.PORT || 3000;
 // JSON受け取り
@@ -19,6 +20,7 @@ if (!fs_1.default.existsSync(dataDir))
 // ルーティング
 app.use("/api/loadData", loadData_1.default);
 app.use("/api/saveData", saveData_1.default);
+app.use("/api/saveTheme", saveTheme_1.default);
 // dist を静的配信
 app.use(express_1.default.static(path_1.default.join(__dirname, "dist")));
 // SPA fallback
